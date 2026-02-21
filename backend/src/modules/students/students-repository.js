@@ -8,7 +8,7 @@ const getRoleId = async (roleName) => {
 }
 
 const findAllStudents = async (payload) => {
-    const { name, className, section, roll } = payload;
+    const { name, className, section, roll, offset, limit, search } = payload;
     let query = `
         SELECT
             t1.id,
@@ -36,8 +36,17 @@ const findAllStudents = async (payload) => {
         query += ` AND t3.roll = $${queryParams.length + 1}`;
         queryParams.push(roll);
     }
+    if (search) {
+        query += ` AND (t1.name ILIKE $${queryParams.length + 1} OR t1.email ILIKE $${queryParams.length + 2})`;
+        queryParams.push(`%${search}%`, `%${search}%`);
+    }
 
     query += ' ORDER BY t1.id';
+    
+    if (offset !== undefined && limit !== undefined) {
+        query += ` OFFSET $${queryParams.length + 1} LIMIT $${queryParams.length + 2}`;
+        queryParams.push(offset, limit);
+    }
 
     const { rows } = await processDBRequest({ query, queryParams });
     return rows;

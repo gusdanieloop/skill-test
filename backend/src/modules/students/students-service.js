@@ -10,6 +10,8 @@ const checkStudentId = async (id) => {
 }
 
 const getAllStudents = async (payload) => {
+    const offset = (payload['page'] - 1) * payload['limit'];
+    payload['offset'] = offset;
     const students = await findAllStudents(payload);
     if (students.length <= 0) {
         throw new ApiError(404, "Students not found");
